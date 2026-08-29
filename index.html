@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUÍMICA - Mol, Masa Molar, Unidades de Concentración y Diluciones</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX for LaTeX rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f7f9f6;
+        }
+        /* Estilo visual unificado UCCuyo (Verde Oliva) */
+        .text-accent { color: #436600; }
+        .bg-accent { background-color: #436600; }
+        .bg-accent-hover:hover { background-color: #324d00; }
+        .bg-accent-light { background-color: #f1f6eb; }
+        .border-accent { border-color: #436600; }
+
+        .text-primary { color: #436600; }
+        .bg-primary { background-color: #436600; }
+        .bg-primary-dark { background-color: #324d00; }
+        .border-primary { border-color: #436600; }
+        
+        .focus-accent:focus {
+            border-color: #436600;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 102, 0, 0.2);
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between select-none">
+
+    <!-- Cabecera Institucional UCCuyo -->
+    <header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-accent flex items-center justify-center text-white font-bold text-xl shadow-md">
+                    Q
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-gray-800 tracking-wide uppercase">QUÍMICA</h1>
+                    <p class="text-xs text-gray-500 font-semibold">PreMédico (Facultad de Cs. Médicas - UCCuyo)</p>
+                </div>
+            </div>
+            <!-- Botón de Guía de Estudio -->
+            <button onclick="openHelpModal()" class="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-xs font-semibold rounded-lg shadow-sm hover:opacity-90 transition">
+                <i class="fa-solid fa-graduation-cap"></i>
+                Guía de Uso
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenido Principal (Estructura de 3 Columnas U2-04) -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 flex flex-col lg:flex-row gap-6 lg:h-[calc(100vh-140px)] lg:overflow-hidden">
+        
+        <!-- Menú de Navegación Lateral (Izquierda) -->
+        <nav class="w-full lg:w-64 flex flex-row lg:flex-col gap-2 bg-white p-3 rounded-2xl shadow-sm border border-gray-100 overflow-x-auto lg:overflow-x-visible whitespace-nowrap lg:whitespace-normal sticky top-20 h-fit lg:h-full shrink-0">
+            <button onclick="switchSection('mol')" id="nav-mol" class="bg-accent text-white flex-1 lg:flex-none text-left py-2.5 px-4 rounded-xl text-sm font-semibold transition shadow-sm">
+                Mol y Masa Molar
+            </button>
+            <button onclick="switchSection('conc')" id="nav-conc" class="text-gray-700 hover:bg-gray-100 flex-1 lg:flex-none text-left py-2.5 px-4 rounded-xl text-sm font-medium transition">
+                Unidades de concentración
+            </button>
+            <button onclick="switchSection('dil')" id="nav-dil" class="text-gray-700 hover:bg-gray-100 flex-1 lg:flex-none text-left py-2.5 px-4 rounded-xl text-sm font-medium transition">
+                Laboratorio de diluciones
+            </button>
+        </nav>
+        
+        <!-- Contenedor del Área de Trabajo y Panel de Control -->
+        <div class="flex-grow flex flex-col lg:flex-row gap-6 items-stretch lg:h-full lg:overflow-hidden">
+            
+            <!-- Panel Central: Lienzo Interactivo / Calculadoras Dinámicas -->
+            <div class="flex-grow relative bg-white rounded-2xl border border-gray-150 p-4 flex flex-col h-[400px] lg:h-full shadow-sm overflow-hidden justify-between">
+                
+                <!-- Encabezado del Área Central -->
+                <div class="border-b border-gray-100 pb-2 mb-2 shrink-0 flex items-center justify-between">
+                    <div>
+                        <span id="module-badge" class="bg-accent-light text-accent text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Módulo 1</span>
+                        <h2 id="module-title" class="font-bold text-xs text-gray-800 uppercase tracking-wide inline-block ml-2">Cantidad de Sustancia y Estequiometría</h2>
+                    </div>
+                    <span class="text-[10px] text-gray-400 font-semibold" id="module-mode-badge">Calculadora Interactiva</span>
+                </div>
+
+                <!-- VIEWPORT 1: MOL & MASA MOLAR -->
+                <div id="view-mol" class="flex-grow relative bg-slate-50/60 rounded-xl overflow-hidden border border-gray-100 flex flex-col p-3.5 justify-between custom-scroll overflow-y-auto space-y-3">
+                    
+                    <!-- Substance Selector -->
+                    <div class="bg-white p-3 rounded-xl border border-gray-150 shadow-xs space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Sustancia Biomédica de Estudio (10 Ejemplos):</span>
+                            <span id="mol-formula-badge" class="text-xs font-bold text-accent font-mono px-2 py-0.5 bg-accent-light rounded">H₂O</span>
+                        </div>
+                        <select id="mol-substance-select" onchange="onMolSubstanceChange(this.value)" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-xs font-semibold text-gray-800 focus:outline-none focus:border-accent">
+                            <!-- 10 Substances Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <!-- Mass Input & Interactive Controls -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-white p-3 rounded-xl border border-gray-150 shadow-xs space-y-2">
+                            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">Masa de la Muestra (\(m\))</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="mol-mass-input" value="90.08" min="0.01" step="any" oninput="updateMolCalculations()" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm font-bold text-gray-800 focus:outline-none focus:border-accent">
+                                <span class="text-xs font-bold text-gray-500">gramos</span>
+                            </div>
+                            <input type="range" id="mol-mass-slider" min="1" max="500" value="90" step="1" oninput="document.getElementById('mol-mass-input').value = this.value; updateMolCalculations();" class="w-full accent-[#436600]">
+                        </div>
+
+                        <!-- Atomic Breakdown Card -->
+                        <div class="bg-white p-3 rounded-xl border border-gray-150 shadow-xs space-y-1.5">
+                            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">Desglose de Masa Molar (\(PM\))</span>
+                            <div id="atomic-breakdown-list" class="space-y-1 text-xs max-h-24 overflow-y-auto pr-1 custom-scroll">
+                                <!-- Populated dynamically -->
+                            </div>
+                            <div class="pt-1 border-t border-gray-100 flex justify-between items-center text-xs font-bold">
+                                <span class="text-gray-600">Masa Molar (\(PM\)):</span>
+                                <span id="res-pm-total" class="text-accent">18.015 g/mol</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KaTeX Formula Result Display -->
+                    <div class="bg-white rounded-xl border border-gray-150 p-3.5 shadow-xs text-center space-y-2">
+                        <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Conversión Estequiométrica a Moles y Partículas</span>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-150">
+                                <span class="text-[9px] text-gray-400 font-bold uppercase block">Cantidad de Sustancia (\(n\))</span>
+                                <span id="res-moles-val" class="text-xl font-bold text-accent">5.000 mol</span>
+                            </div>
+                            <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-150">
+                                <span class="text-[9px] text-gray-400 font-bold uppercase block">Número de Moléculas / Iones</span>
+                                <span id="res-particles-val" class="text-xl font-bold text-blue-600">3.011 × 10²⁴</span>
+                            </div>
+                        </div>
+
+                        <div id="mol-equation-display" class="text-xs text-gray-600 font-mono py-1 px-3 bg-gray-50 rounded-lg border border-gray-150 inline-block">
+                            <!-- KaTeX Step -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- VIEWPORT 2: UNIDADES DE CONCENTRACIÓN -->
+                <div id="view-conc" class="flex-grow hidden relative bg-slate-50/60 rounded-xl overflow-hidden border border-gray-100 flex-col p-3.5 justify-between custom-scroll overflow-y-auto space-y-3">
+                    
+                    <!-- Sub-tabs Selector -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+                        <button onclick="setConcMode('mgm')" id="conc-btn-mgm" class="p-2 text-xs font-bold rounded-xl border border-accent bg-accent text-white transition shadow-xs">
+                            % m/m (Masa en masa)
+                        </button>
+                        <button onclick="setConcMode('mgv')" id="conc-btn-mgv" class="p-2 text-xs font-medium rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 transition">
+                            % m/v (Masa en vol.)
+                        </button>
+                        <button onclick="setConcMode('vgv')" id="conc-btn-vgv" class="p-2 text-xs font-medium rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 transition">
+                            % v/v (Volumen en vol.)
+                        </button>
+                        <button onclick="setConcMode('molar')" id="conc-btn-molar" class="p-2 text-xs font-medium rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 transition">
+                            Molaridad (M)
+                        </button>
+                    </div>
+
+                    <!-- Interactive Inputs for Concentration -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-white p-3 rounded-xl border border-gray-150 shadow-xs space-y-2">
+                            <span id="conc-label-1" class="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">Masa de Soluto (m soluto)</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="conc-input-1" value="0.9" min="0.01" step="any" oninput="calculateConcentrations()" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm font-bold text-gray-800 focus:outline-none focus:border-accent">
+                                <span id="conc-unit-1" class="text-xs font-bold text-gray-500">g</span>
+                            </div>
+                            <input type="range" id="conc-slider-1" min="0.1" max="100" value="0.9" step="0.1" oninput="document.getElementById('conc-input-1').value = this.value; calculateConcentrations();" class="w-full accent-[#436600]">
+                        </div>
+
+                        <div class="bg-white p-3 rounded-xl border border-gray-150 shadow-xs space-y-2">
+                            <span id="conc-label-2" class="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">Masa de Solvente (m solvente)</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="conc-input-2" value="99.1" min="0.01" step="any" oninput="calculateConcentrations()" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm font-bold text-gray-800 focus:outline-none focus:border-accent">
+                                <span id="conc-unit-2" class="text-xs font-bold text-gray-500">g</span>
+                            </div>
+                            <input type="range" id="conc-slider-2" min="10" max="1000" value="99.1" step="1" oninput="document.getElementById('conc-input-2').value = this.value; calculateConcentrations();" class="w-full accent-[#436600]">
+                        </div>
+                    </div>
+
+                    <!-- Molar Extra Parameters (Shown only when Molar mode is selected) -->
+                    <div id="molar-extra-row" class="hidden bg-white p-3 rounded-xl border border-gray-150 shadow-xs">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-gray-600">Soluto Médico:</span>
+                            <select id="molar-substance-select" onchange="calculateConcentrations()" class="bg-gray-50 border border-gray-200 rounded-lg p-1.5 text-xs font-bold text-accent">
+                                <option value="58.44">NaCl (Suero Fisiológico - PM: 58.44 g/mol)</option>
+                                <option value="180.16">Glucosa (Dextrosa - PM: 180.16 g/mol)</option>
+                                <option value="74.55">KCl (Cloruro de Potasio - PM: 74.55 g/mol)</option>
+                                <option value="84.01">NaHCO₃ (Bicarbonato - PM: 84.01 g/mol)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Concentration Output & KaTeX Box -->
+                    <div class="bg-white rounded-xl border border-gray-150 p-3.5 shadow-xs text-center space-y-2">
+                        <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Concentración Resultante</span>
+                        
+                        <div id="conc-result-display" class="text-3xl font-bold text-accent py-0.5">
+                            0.90 % m/m
+                        </div>
+
+                        <div id="conc-latex-formula" class="text-xs text-gray-600 py-1 px-3 bg-gray-50 rounded-lg border border-gray-150 inline-block">
+                            <!-- KaTeX formula -->
+                        </div>
+
+                        <p id="conc-clinical-interpretation" class="text-xs text-gray-500 font-medium">
+                            Existen 0.90 g de soluto por cada 100 g de solución total.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- VIEWPORT 3: LAB DE DILUCIONES -->
+                <div id="view-dil" class="flex-grow hidden relative bg-slate-50/60 rounded-xl overflow-hidden border border-gray-100 flex-col p-3.5 justify-between custom-scroll overflow-y-auto space-y-3">
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 h-full items-center">
+                        <!-- Controls Left -->
+                        <div class="space-y-3">
+                            <div class="bg-white p-3 rounded-xl border border-gray-150 shadow-xs space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Solución Stock Inicial (C₁, V₁)</span>
+                                    <span class="text-xs font-bold text-accent" id="badge-c1v1">2.00 M | 50 mL</span>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <div class="flex justify-between text-xs">
+                                        <span class="text-gray-600">Concentración (C₁):</span>
+                                        <span class="font-bold text-accent" id="disp-c1">2.00 M</span>
+                                    </div>
+                                    <input type="range" id="dil-c1-slider" min="0.1" max="10.0" value="2.0" step="0.1" oninput="updateDilutionLab()" class="w-full accent-[#436600]">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <div class="flex justify-between text-xs">
+                                        <span class="text-gray-600">Volumen a Pipetear (V₁):</span>
+                                        <span class="font-bold text-accent" id="disp-v1">50 mL</span>
+                                    </div>
+                                    <input type="range" id="dil-v1-slider" min="5" max="250" value="50" step="5" oninput="updateDilutionLab()" class="w-full accent-[#436600]">
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-3 rounded-xl border border-gray-150 shadow-xs space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Matraz / Solución Final (V₂)</span>
+                                    <span class="text-xs font-bold text-blue-600" id="badge-v2">250 mL</span>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <div class="flex justify-between text-xs">
+                                        <span class="text-gray-600">Volumen Total Aforado (V₂):</span>
+                                        <span class="font-bold text-blue-600" id="disp-v2">250 mL</span>
+                                    </div>
+                                    <input type="range" id="dil-v2-slider" min="50" max="1000" value="250" step="10" oninput="updateDilutionLab()" class="w-full accent-blue-600">
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-3 rounded-xl border border-gray-150 shadow-xs text-center space-y-1">
+                                <span class="text-[9px] text-gray-400 font-bold uppercase block">Concentración Final Calculada (C₂)</span>
+                                <div id="dil-c2-val" class="text-2xl font-bold text-accent">0.400 M</div>
+                                <div id="dil-latex-step" class="text-[11px] text-gray-600 py-0.5">
+                                    <!-- KaTeX C1*V1 = C2*V2 -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Canvas Right -->
+                        <div class="bg-white p-3 rounded-xl border border-gray-150 shadow-xs flex flex-col items-center justify-center h-full min-h-[260px] relative">
+                            <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider absolute top-2 left-3">Vaso de Precipitados & Solución Dinámica</span>
+                            <canvas id="dilutionCanvas" class="w-full h-56 block"></canvas>
+                            <span class="text-[11px] text-gray-500 font-medium mt-1 text-center" id="dil-solute-moles-label">
+                                Moles de Soluto Conservados (n = 0.100 mol)
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Panel de Control y Detalles (Lado Derecho - Aside de U2-04) -->
+            <aside class="w-full lg:w-96 bg-white rounded-2xl border border-gray-100 p-5 flex flex-col justify-between shadow-sm h-full lg:h-full custom-scroll overflow-y-auto">
+                
+                <div class="space-y-4">
+                    <div>
+                        <span class="text-accent text-[9px] font-bold uppercase tracking-wider block mb-1">Fundamento y Farmacoterapia</span>
+                        <h3 id="panel-title" class="text-sm font-bold text-gray-800 uppercase tracking-wide">Cantidad de Sustancia y Mol</h3>
+                    </div>
+
+                    <!-- Metrics / Formula Summary Card -->
+                    <div class="p-3 rounded-xl bg-gray-50 border border-gray-150 space-y-2 text-xs">
+                        <span class="text-[10px] text-accent font-bold uppercase block">Ecuación Fundamental del Módulo</span>
+                        <div id="aside-main-formula" class="text-center font-bold text-gray-800 py-1">
+                            <!-- KaTeX equation -->
+                        </div>
+                        <p id="aside-formula-desc" class="text-[11px] text-gray-600 leading-relaxed">
+                            El mol relaciona la masa macroscópica de una muestra con el número absoluto de partículas mediante la constante de Avogadro.
+                        </p>
+                    </div>
+
+                    <!-- Theoretical Description -->
+                    <div id="theory-content" class="text-xs text-gray-600 leading-relaxed space-y-2">
+                        <p id="theory-text">
+                            En ciencias de la salud, la administración de fármacos y la reposición de fluidos hidroelectrolíticos requieren cálculos estequiométricos exactos. Un error en la masa molar o en la dilución de un fármaco inyectable puede provocar toxicidad o ineficacia terapéutica.
+                        </p>
+                        
+                        <!-- 10 Biomedical Substances Summary Box -->
+                        <div id="substances-summary-box" class="p-3 bg-gray-50 rounded-xl border border-gray-150 space-y-1.5 text-[11px]">
+                            <span class="font-bold text-gray-700 block uppercase text-[10px] text-accent">10 Sustancias Biomédicas de Estudio:</span>
+                            <div class="grid grid-cols-2 gap-1 text-gray-600">
+                                <span>• Agua (H₂O)</span>
+                                <span>• Glucosa (C₆H₁₂O₆)</span>
+                                <span>• NaCl (Sal común)</span>
+                                <span>• KCl (Cloruro Potasio)</span>
+                                <span>• NaHCO₃ (Bicarbonato)</span>
+                                <span>• CaCl₂ (Cloruro Calcio)</span>
+                                <span>• Urea (CH₄N₂O)</span>
+                                <span>• Ác. Láctico (C₃H₆O₃)</span>
+                                <span>• Creatinina (C₄H₇N₃O)</span>
+                                <span>• Aspirina (C₉H₈O₄)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Nota Clínica / Relación Médica Fija -->
+                <div class="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
+                    <p class="leading-relaxed" id="panel-clinical-note"><strong class="text-gray-700 font-bold">Relación Médica:</strong> El suero fisiológico (NaCl 0.9% m/v) es isotónico con el plasma humano (~308 mOsm/L). La dilución adecuada de antibióticos parenterales previene flebitis y toxicidad en unidades de terapia intensiva.</p>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 py-3">
+        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-gray-500 font-semibold tracking-wide">
+            Desarrollado por vesalio - Todos los derechos reservados
+        </div>
+    </footer>
+
+    <!-- Modal Guía de Uso -->
+    <div id="help-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-slate-200 max-w-lg w-full rounded-2xl p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <h3 class="font-bold text-sm text-slate-800 flex items-center space-x-2">
+                    <i class="fa-solid fa-graduation-cap text-accent"></i>
+                    <span>Guía de Uso: Soluciones y Estequiometría Médica</span>
+                </h3>
+                <button onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="space-y-3.5 text-xs text-slate-600 leading-relaxed overflow-y-auto max-h-[380px] pr-2 custom-scroll">
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-150">
+                    <strong class="text-accent block mb-1">1. Navegación por Módulos</strong>
+                    Utilice el menú lateral izquierdo para alternar entre el módulo de Mol y Masa Molar, las Unidades de Concentración (% m/m, % m/v, % v/v y M) y el Laboratorio de Diluciones.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-150">
+                    <strong class="text-accent block mb-1">2. Mol y Masa Molar (10 Sustancias Clínicas)</strong>
+                    Seleccione entre las 10 biomoléculas y electrolitos de referencia. Ajuste la masa en gramos para obtener instantáneamente los moles calculados y el número de partículas moleculares mediante el número de Avogadro (6.022 × 10²³ partículas/mol).
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-150">
+                    <strong class="text-accent block mb-1">3. Unidades de Concentración Físicas y Químicas</strong>
+                    Explore y compare el porcentaje masa en masa (% m/m), masa en volumen (% m/v), volumen en volumen (% v/v) y la Molaridad (M = n/V) aplicados a fluidos biológicos y soluciones parenterales.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-150">
+                    <strong class="text-accent block mb-1">4. Laboratorio de Diluciones (C₁V₁ = C₂V₂)</strong>
+                    Manipule los volúmenes y concentraciones de la solución stock y observe cómo la intensidad de color y las partículas en el vaso de precipitados cambian en tiempo real conservando la cantidad total de moles de soluto.
+                </div>
+            </div>
+            <div class="pt-2 flex justify-end">
+                <button onclick="closeHelpModal()" class="w-full bg-accent hover:opacity-90 text-white py-2.5 rounded-xl text-xs font-semibold transition shadow-sm">
+                    ¡Comenzar Actividad!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Engine -->
+    <script>
+        let currentSection = 'mol';
+        let currentConcMode = 'mgm';
+
+        // --- ATOMIC MASSES DATABASE ---
+        const atomicMasses = {
+            H: 1.008, C: 12.011, N: 14.007, O: 15.999, Na: 22.990, Cl: 35.453, K: 39.098, Ca: 40.078
+        };
+
+        // --- 10 BIOMEDICAL SUBSTANCES DATABASE ---
+        const biomedicalSubstances = {
+            h2o: {
+                name: "1. Agua (H₂O) - Solvente universal",
+                formula: "\\text{H}_2\\text{O}",
+                comp: { H: 2, O: 1 },
+                bio: "Principal componente del medio interno (60% del peso corporal adulto)."
+            },
+            glucose: {
+                name: "2. Glucosa (C₆H₁₂O₆) - Dextrosa",
+                formula: "\\text{C}_6\\text{H}_{12}\\text{O}_6",
+                comp: { C: 6, H: 12, O: 6 },
+                bio: "Sustrato energético primordial para el sistema nervioso central y miocardio."
+            },
+            nacl: {
+                name: "3. Cloruro de Sodio (NaCl) - Suero Fisiológico",
+                formula: "\\text{NaCl}",
+                comp: { Na: 1, Cl: 1 },
+                bio: "Principal determinante de la presión osmótica del compartimiento extracelular."
+            },
+            kcl: {
+                name: "4. Cloruro de Potasio (KCl) - Reposición electrolítica",
+                formula: "\\text{KCl}",
+                comp: { K: 1, Cl: 1 },
+                bio: "Catión intracelular dominante fundamental para el potencial de membrana cardíaco."
+            },
+            nahco3: {
+                name: "5. Bicarbonato de Sodio (NaHCO₃) - Buffer sanguíneo",
+                formula: "\\text{NaHCO}_3",
+                comp: { Na: 1, H: 1, C: 1, O: 3 },
+                bio: "Agente alcalinizante de elección para corregir acidosis metabólica severa."
+            },
+            cacl2: {
+                name: "6. Cloruro de Calcio (CaCl₂) - Estabilizador cardíaco",
+                formula: "\\text{CaCl}_2",
+                comp: { Ca: 1, Cl: 2 },
+                bio: "Vital en coagulación sanguínea, contracción muscular y tratamiento de hiperpotasemia."
+            },
+            urea: {
+                name: "7. Urea (CH₄N₂O) - Catabolismo proteico",
+                formula: "\\text{CH}_4\\text{N}_2\\text{O}",
+                comp: { C: 1, H: 4, N: 2, O: 1 },
+                bio: "Marcador de función de filtración glomerular renal y equilibrio nitrogenado."
+            },
+            lactic: {
+                name: "8. Ácido Láctico (C₃H₆O₃) - Metabolismo anaeróbico",
+                formula: "\\text{C}_3\\text{H}_6\\text{O}_3",
+                comp: { C: 3, H: 6, O: 3 },
+                bio: "Elevado en hipoperfusión tisular, shock circulatorio y acidosis láctica."
+            },
+            creatinine: {
+                name: "9. Creatinina (C₄H₇N₃O) - Función renal",
+                formula: "\\text{C}_4\\text{H}_7\\text{N}_3\\text{O}",
+                comp: { C: 4, H: 7, N: 3, O: 1 },
+                bio: "Subproducto muscular utilizado para calcular el aclaramiento de creatinina (ClCr)."
+            },
+            aspirin: {
+                name: "10. Ácido Acetilsalicílico (C₉H₈O₄) - Antiagregante",
+                formula: "\\text{C}_9\\text{H}_8\\text{O}_4",
+                comp: { C: 9, H: 8, O: 4 },
+                bio: "Inhibidor irreversible de la COX-1 plaquetaria usado en prevención cardiovascular."
+            }
+        };
+
+        let selectedSubstanceKey = 'h2o';
+
+        // --- SAFE KATEX RENDERING HELPER ---
+        function safeKaTeX(latex, element, display = false) {
+            if (!element) return;
+            if (window.katex) {
+                try {
+                    window.katex.render(latex, element, { throwOnError: false, displayMode: display });
+                    return;
+                } catch (e) {
+                    console.error("KaTeX Error:", e);
+                }
+            }
+            element.innerText = latex;
+        }
+
+        window.onload = function() {
+            initSubstanceSelector();
+            initDilutionCanvas();
+            switchSection('mol');
+        };
+
+        // --- NAVIGATION CONTROLLER ---
+        function switchSection(secKey) {
+            currentSection = secKey;
+
+            // Update Nav Buttons
+            ['mol', 'conc', 'dil'].forEach(k => {
+                const btn = document.getElementById(`nav-${k}`);
+                if (k === secKey) {
+                    btn.className = "bg-accent text-white flex-1 lg:flex-none text-left py-2.5 px-4 rounded-xl text-sm font-semibold transition shadow-sm";
+                } else {
+                    btn.className = "text-gray-700 hover:bg-gray-100 flex-1 lg:flex-none text-left py-2.5 px-4 rounded-xl text-sm font-medium transition";
+                }
+            });
+
+            const vMol = document.getElementById('view-mol');
+            const vConc = document.getElementById('view-conc');
+            const vDil = document.getElementById('view-dil');
+
+            const mBadge = document.getElementById('module-badge');
+            const mTitle = document.getElementById('module-title');
+            const mMode = document.getElementById('module-mode-badge');
+            const pTitle = document.getElementById('panel-title');
+            const pFormula = document.getElementById('aside-main-formula');
+            const pDesc = document.getElementById('aside-formula-desc');
+            const pTheory = document.getElementById('theory-text');
+            const pClinical = document.getElementById('panel-clinical-note');
+            const sumBox = document.getElementById('substances-summary-box');
+
+            if (secKey === 'mol') {
+                vMol.classList.remove('hidden');
+                vConc.classList.add('hidden');
+                vDil.classList.add('hidden');
+                sumBox.classList.remove('hidden');
+
+                mBadge.innerText = "Módulo 1";
+                mTitle.innerText = "Cantidad de Sustancia y Masa Molar";
+                mMode.innerText = "Calculadora Estequiométrica";
+                pTitle.innerText = "Concepto de Mol y Masa Molar";
+                safeKaTeX("n = \\frac{m}{PM} \\quad ; \\quad N = n \\times N_A", pFormula);
+                pDesc.innerText = "Relaciona la masa de una sustancia en gramos con la cantidad de moles y el número absoluto de partículas (átomos o moléculas).";
+                pTheory.innerText = "El mol es la unidad básica del SI para medir cantidad de sustancia. Contiene exactamente 6.022 × 10²³ entidades elementales (Número de Avogadro), permitiendo conectar magnitudes de masa con el número de moléculas activas en una dosis farmacológica.";
+                pClinical.innerHTML = `<strong class="text-gray-700 font-bold">Relación Médica:</strong> Las concentraciones plasmáticas de glucosa, urea y electrolitos se expresan en milimoles por litro (mmol/L) para entender los equilibrios osmóticos celulares.`;
+
+                updateMolCalculations();
+            } else if (secKey === 'conc') {
+                vMol.classList.add('hidden');
+                vConc.classList.remove('hidden');
+                vDil.classList.add('hidden');
+                sumBox.classList.add('hidden');
+
+                mBadge.innerText = "Módulo 2";
+                mTitle.innerText = "Unidades Físicas y Químicas de Concentración";
+                mMode.innerText = "Taller de Concentraciones";
+                pTitle.innerText = "Unidades de Concentración";
+                safeKaTeX("\\% \\, m/v = \\frac{m_{\\text{soluto}}}{V_{\\text{solución}}} \\times 100 \\quad ; \\quad M = \\frac{n}{V_{(L)}}", pFormula);
+                pDesc.innerText = "Expresan la proporción relativa entre el soluto activo y el solvente o volumen total de solución administrada.";
+                pTheory.innerText = "Las concentraciones porcentuales (% m/m, % m/v, % v/v) son habituales en sueros, antisépticos y jarabes. La Molaridad (M) es la unidad química estándar para analizar potenciales de acción y presiones oncóticas.";
+                pClinical.innerHTML = `<strong class="text-gray-700 font-bold">Relación Médica:</strong> La dextrosa al 5% m/v aporta 50 g de glucosa por litro de infusión, manteniendo la isotonicidad plasmática durante la hidratación intravenosa.`;
+
+                calculateConcentrations();
+            } else if (secKey === 'dil') {
+                vMol.classList.add('hidden');
+                vConc.classList.add('hidden');
+                vDil.classList.remove('hidden');
+                sumBox.classList.add('hidden');
+
+                mBadge.innerText = "Módulo 3";
+                mTitle.innerText = "Laboratorio Virtual de Diluciones";
+                mMode.innerText = "Simulación en Canvas";
+                pTitle.innerText = "Ley de Conservación en Diluciones";
+                safeKaTeX("C_1 \\cdot V_1 = C_2 \\cdot V_2 \\quad (n_1 = n_2)", pFormula);
+                pDesc.innerText = "Al agregar solvente, el número de moles de soluto permanece constante mientras la concentración molar disminuye en proporción al volumen final.";
+                pTheory.innerText = "En la práctica hospitalaria, muchos medicamentos vienen en ampollas concentradas (solución stock) que deben diluirse en solución salina o glucosada para su administración en bomba de infusión continua.";
+                pClinical.innerHTML = `<strong class="text-gray-700 font-bold">Relación Médica:</strong> La preparación de goteos de insulina o inotrópicos (dopamina/noradrenalina) requiere aplicar C₁V₁ = C₂V₂ con absoluta precisión para evitar arritmias o shock por sobredosis.`;
+
+                updateDilutionLab();
+            }
+        }
+
+        // --- MODULE 1: MOL & MASA MOLAR LOGIC ---
+        function initSubstanceSelector() {
+            const select = document.getElementById('mol-substance-select');
+            select.innerHTML = '';
+            for (let key in biomedicalSubstances) {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.innerText = biomedicalSubstances[key].name;
+                select.appendChild(opt);
+            }
+            selectedSubstanceKey = 'h2o';
+        }
+
+        function onMolSubstanceChange(key) {
+            selectedSubstanceKey = key;
+            const sub = biomedicalSubstances[key];
+            document.getElementById('mol-formula-badge').innerText = sub.name.split('(')[1].split(')')[0];
+            updateMolCalculations();
+        }
+
+        function updateMolCalculations() {
+            const sub = biomedicalSubstances[selectedSubstanceKey];
+            const massInput = parseFloat(document.getElementById('mol-mass-input').value) || 0;
+
+            let pm = 0;
+            let breakdownHtml = '';
+
+            for (let el in sub.comp) {
+                const count = sub.comp[el];
+                const weight = atomicMasses[el] || 1;
+                const subTotal = count * weight;
+                pm += subTotal;
+                breakdownHtml += `
+                    <div class="flex justify-between items-center text-gray-700">
+                        <span>${count} × ${el} (${weight.toFixed(3)} g/mol)</span>
+                        <span class="font-bold text-gray-800">${subTotal.toFixed(3)} g/mol</span>
+                    </div>
+                `;
+            }
+
+            document.getElementById('atomic-breakdown-list').innerHTML = breakdownHtml;
+            document.getElementById('res-pm-total').innerText = `${pm.toFixed(3)} g/mol`;
+
+            const moles = pm > 0 ? (massInput / pm) : 0;
+            const particles = moles * 6.022e23;
+
+            document.getElementById('res-moles-val').innerText = `${moles.toFixed(3)} mol`;
+            document.getElementById('res-particles-val').innerText = `${particles.toExponential(3)} part.`;
+
+            const eqLatex = `n = \\frac{${massInput.toFixed(2)}\\text{ g}}{${pm.toFixed(3)}\\text{ g/mol}} = ${moles.toFixed(4)}\\text{ mol}`;
+            safeKaTeX(eqLatex, document.getElementById('mol-equation-display'));
+        }
+
+        // --- MODULE 2: CONCENTRACIONES LOGIC ---
+        function setConcMode(mode) {
+            currentConcMode = mode;
+
+            ['mgm', 'mgv', 'vgv', 'molar'].forEach(m => {
+                const btn = document.getElementById(`conc-btn-${m}`);
+                if (m === mode) {
+                    btn.className = "p-2 text-xs font-bold rounded-xl border border-accent bg-accent text-white transition shadow-xs";
+                } else {
+                    btn.className = "p-2 text-xs font-medium rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 transition";
+                }
+            });
+
+            const l1 = document.getElementById('conc-label-1');
+            const l2 = document.getElementById('conc-label-2');
+            const u1 = document.getElementById('conc-unit-1');
+            const u2 = document.getElementById('conc-unit-2');
+            const inp1 = document.getElementById('conc-input-1');
+            const inp2 = document.getElementById('conc-input-2');
+            const sl1 = document.getElementById('conc-slider-1');
+            const sl2 = document.getElementById('conc-slider-2');
+            const molarRow = document.getElementById('molar-extra-row');
+
+            if (mode === 'mgm') {
+                molarRow.classList.add('hidden');
+                l1.innerText = "Masa de Soluto (g):";
+                l2.innerText = "Masa de Solvente (g):";
+                u1.innerText = "g";
+                u2.innerText = "g";
+                inp1.value = 5.0; sl1.value = 5.0; sl1.max = 100;
+                inp2.value = 95.0; sl2.value = 95.0; sl2.max = 1000;
+            } else if (mode === 'mgv') {
+                molarRow.classList.add('hidden');
+                l1.innerText = "Masa de Soluto (g):";
+                l2.innerText = "Volumen de Solución (mL):";
+                u1.innerText = "g";
+                u2.innerText = "mL";
+                inp1.value = 0.9; sl1.value = 0.9; sl1.max = 50;
+                inp2.value = 100; sl2.value = 100; sl2.max = 1000;
+            } else if (mode === 'vgv') {
+                molarRow.classList.add('hidden');
+                l1.innerText = "Volumen de Soluto Líquido (mL):";
+                l2.innerText = "Volumen Total de Solución (mL):";
+                u1.innerText = "mL";
+                u2.innerText = "mL";
+                inp1.value = 70; sl1.value = 70; sl1.max = 500;
+                inp2.value = 100; sl2.value = 100; sl2.max = 1000;
+            } else if (mode === 'molar') {
+                molarRow.classList.remove('hidden');
+                l1.innerText = "Masa de Soluto (g):";
+                l2.innerText = "Volumen de Solución (L):";
+                u1.innerText = "g";
+                u2.innerText = "L";
+                inp1.value = 5.84; sl1.value = 5.84; sl1.max = 100;
+                inp2.value = 1.0; sl2.value = 1.0; sl2.max = 10;
+            }
+
+            calculateConcentrations();
+        }
+
+        function calculateConcentrations() {
+            const v1 = parseFloat(document.getElementById('conc-input-1').value) || 0;
+            const v2 = parseFloat(document.getElementById('conc-input-2').value) || 0;
+
+            const resDiv = document.getElementById('conc-result-display');
+            const formulaDiv = document.getElementById('conc-latex-formula');
+            const interpDiv = document.getElementById('conc-clinical-interpretation');
+
+            if (currentConcMode === 'mgm') {
+                const totalMasa = v1 + v2;
+                const percent = totalMasa > 0 ? (v1 / totalMasa) * 100 : 0;
+                resDiv.innerText = `${percent.toFixed(2)} % m/m`;
+                safeKaTeX(`\\% \\, m/m = \\frac{${v1.toFixed(2)}\\text{ g soluto}}{${totalMasa.toFixed(2)}\\text{ g solución}} \\times 100 = ${percent.toFixed(2)}\\%`, formulaDiv);
+                interpDiv.innerText = `Existen ${percent.toFixed(2)} gramos de soluto por cada 100 gramos de solución total.`;
+            } else if (currentConcMode === 'mgv') {
+                const percent = v2 > 0 ? (v1 / v2) * 100 : 0;
+                resDiv.innerText = `${percent.toFixed(2)} % m/v`;
+                safeKaTeX(`\\% \\, m/v = \\frac{${v1.toFixed(2)}\\text{ g soluto}}{${v2.toFixed(2)}\\text{ mL solución}} \\times 100 = ${percent.toFixed(2)}\\%`, formulaDiv);
+                interpDiv.innerText = `Existen ${percent.toFixed(2)} gramos de soluto activo por cada 100 mL de solución administrada.`;
+            } else if (currentConcMode === 'vgv') {
+                const percent = v2 > 0 ? (v1 / v2) * 100 : 0;
+                resDiv.innerText = `${percent.toFixed(2)} % v/v`;
+                safeKaTeX(`\\% \\, v/v = \\frac{${v1.toFixed(2)}\\text{ mL soluto}}{${v2.toFixed(2)}\\text{ mL solución}} \\times 100 = ${percent.toFixed(2)}\\%`, formulaDiv);
+                interpDiv.innerText = `Existen ${percent.toFixed(2)} mL de soluto líquido por cada 100 mL de disolución total (ej. alcohol 70%).`;
+            } else if (currentConcMode === 'molar') {
+                const pm = parseFloat(document.getElementById('molar-substance-select').value) || 58.44;
+                const moles = pm > 0 ? (v1 / pm) : 0;
+                const molarity = v2 > 0 ? (moles / v2) : 0;
+                resDiv.innerText = `${molarity.toFixed(3)} M (mol/L)`;
+                safeKaTeX(`M = \\frac{n}{V_{(L)}} = \\frac{${moles.toFixed(3)}\\text{ mol}}{${v2.toFixed(2)}\\text{ L}} = ${molarity.toFixed(3)}\\text{ M}`, formulaDiv);
+                interpDiv.innerText = `La concentración molar es ${molarity.toFixed(3)} moles de soluto por cada litro de solución.`;
+            }
+        }
+
+        // --- MODULE 3: DILUTIONS LAB & CANVAS ---
+        let dilCanvas, dilCtx;
+        let particleOffset = 0;
+
+        function initDilutionCanvas() {
+            dilCanvas = document.getElementById('dilutionCanvas');
+            if (!dilCanvas) return;
+            dilCtx = dilCanvas.getContext('2d');
+            
+            function resize() {
+                dilCanvas.width = dilCanvas.parentElement.clientWidth;
+                dilCanvas.height = dilCanvas.parentElement.clientHeight || 240;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            requestAnimationFrame(renderDilutionLoop);
+        }
+
+        function updateDilutionLab() {
+            const C1 = parseFloat(document.getElementById('dil-c1-slider').value) || 2.0;
+            let V1 = parseFloat(document.getElementById('dil-v1-slider').value) || 50;
+            let V2 = parseFloat(document.getElementById('dil-v2-slider').value) || 250;
+
+            if (V2 < V1) {
+                V2 = V1;
+                document.getElementById('dil-v2-slider').value = V1;
+            }
+
+            document.getElementById('disp-c1').innerText = `${C1.toFixed(2)} M`;
+            document.getElementById('disp-v1').innerText = `${V1} mL`;
+            document.getElementById('disp-v2').innerText = `${V2} mL`;
+            document.getElementById('badge-c1v1').innerText = `${C1.toFixed(2)} M | ${V1} mL`;
+            document.getElementById('badge-v2').innerText = `${V2} mL`;
+
+            const molesSolute = (C1 * (V1 / 1000));
+            const C2 = V2 > 0 ? (molesSolute / (V2 / 1000)) : 0;
+
+            document.getElementById('dil-c2-val').innerText = `${C2.toFixed(3)} M`;
+            document.getElementById('dil-solute-moles-label').innerText = `Moles de Soluto Conservados (n = ${molesSolute.toFixed(4)} mol)`;
+
+            const stepLatex = `C_2 = \\frac{C_1 \\cdot V_1}{V_2} = \\frac{${C1.toFixed(2)}\\text{ M} \\times ${V1}\\text{ mL}}{${V2}\\text{ mL}} = ${C2.toFixed(3)}\\text{ M}`;
+            safeKaTeX(stepLatex, document.getElementById('dil-latex-step'));
+        }
+
+        function renderDilutionLoop() {
+            if (dilCtx && dilCanvas) {
+                drawDilutionBeaker();
+            }
+            requestAnimationFrame(renderDilutionLoop);
+        }
+
+        function drawDilutionBeaker() {
+            const w = dilCanvas.width;
+            const h = dilCanvas.height;
+            dilCtx.clearRect(0, 0, w, h);
+
+            const C1 = parseFloat(document.getElementById('dil-c1-slider').value) || 2.0;
+            const V1 = parseFloat(document.getElementById('dil-v1-slider').value) || 50;
+            const V2 = parseFloat(document.getElementById('dil-v2-slider').value) || 250;
+            const molesSolute = (C1 * (V1 / 1000));
+            const C2 = V2 > 0 ? (molesSolute / (V2 / 1000)) : 0;
+
+            const cx = w / 2;
+            const cy = h / 2;
+
+            // Beaker dimensions
+            const bw = 150;
+            const bh = 170;
+            const bx = cx - bw / 2;
+            const by = cy - bh / 2 + 10;
+
+            // Fluid level (V2 from 50 to 1000 mL)
+            const fillRatio = Math.min(Math.max(V2 / 1000, 0.15), 0.92);
+            const lh = bh * fillRatio;
+            const ly = by + bh - lh;
+
+            // Liquid color intensity based on C2 (0.1 to 5 M)
+            const intensity = Math.min(Math.max(C2 / 3.0, 0.12), 0.85);
+
+            // Draw liquid body
+            dilCtx.fillStyle = `rgba(67, 102, 0, ${intensity})`;
+            dilCtx.beginPath();
+            dilCtx.roundRect(bx + 4, ly, bw - 8, lh, [0, 0, 10, 10]);
+            dilCtx.fill();
+
+            // Liquid meniscus
+            dilCtx.fillStyle = `rgba(67, 102, 0, ${Math.min(intensity + 0.15, 0.95)})`;
+            dilCtx.beginPath();
+            dilCtx.ellipse(cx, ly, (bw - 8) / 2, 5, 0, 0, Math.PI * 2);
+            dilCtx.fill();
+
+            // Solute Particles in motion
+            particleOffset += 0.02;
+            const particleCount = Math.min(Math.max(Math.round(molesSolute * 60), 12), 90);
+            dilCtx.fillStyle = '#f59e0b';
+            for (let i = 0; i < particleCount; i++) {
+                const seedX = Math.sin(i * 99 + 1) * 0.5 + 0.5;
+                const seedY = Math.cos(i * 33 + 2) * 0.5 + 0.5;
+                const px = bx + 15 + seedX * (bw - 30);
+                const py = ly + 10 + seedY * (lh - 20) + Math.sin(particleOffset + i) * 3;
+
+                dilCtx.beginPath();
+                dilCtx.arc(px, py, 2.5, 0, Math.PI * 2);
+                dilCtx.fill();
+            }
+
+            // Draw Beaker Outline
+            dilCtx.strokeStyle = '#94a3b8';
+            dilCtx.lineWidth = 3;
+            dilCtx.beginPath();
+            // Spout
+            dilCtx.moveTo(bx - 8, by);
+            dilCtx.lineTo(bx, by);
+            dilCtx.lineTo(bx, by + bh);
+            dilCtx.quadraticCurveTo(bx, by + bh + 8, bx + 12, by + bh + 8);
+            dilCtx.lineTo(bx + bw - 12, by + bh + 8);
+            dilCtx.quadraticCurveTo(bx + bw, by + bh + 8, bx + bw, by + bh);
+            dilCtx.lineTo(bx + bw, by);
+            dilCtx.lineTo(bx + bw + 8, by);
+            dilCtx.stroke();
+
+            // Graduation lines
+            dilCtx.strokeStyle = '#cbd5e1';
+            dilCtx.lineWidth = 1.5;
+            for (let i = 1; i <= 4; i++) {
+                const my = by + (bh / 5) * i;
+                dilCtx.beginPath();
+                dilCtx.moveTo(bx + bw - 15, my);
+                dilCtx.lineTo(bx + bw - 4, my);
+                dilCtx.stroke();
+            }
+        }
+
+        // --- HELP MODAL ---
+        function openHelpModal() {
+            document.getElementById('help-modal').classList.remove('hidden');
+        }
+        function closeHelpModal() {
+            document.getElementById('help-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
